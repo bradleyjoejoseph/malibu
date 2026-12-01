@@ -20,7 +20,7 @@ export async function getStaticPaths() {
 const { entry, prevEntry, nextEntry } = Astro.props;
 const { post, formattedNumber } = entry;
 const { Content } = await render(post);
-const { title, date, tags, summary, videoUrl, series } = post.data;
+const { title, date, tags, summary, videoUrl } = post.data;
 const readingMinutes = getReadingTimeMinutes(post.body);
 ---
 
@@ -43,14 +43,6 @@ const readingMinutes = getReadingTimeMinutes(post.body);
         <time datetime={date.toISOString()}>{formatDate(date)}</time>
         <span aria-hidden="true">·</span>
         <span>{readingMinutes} min read</span>
-        {
-          series && (
-            <>
-              <span aria-hidden="true">·</span>
-              <a href={withBase(`/series/${series}/`)}>Series: {series}</a>
-            </>
-          )
-        }
       </div>
       {
         tags.length > 0 && (

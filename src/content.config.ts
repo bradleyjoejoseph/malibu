@@ -11,7 +11,6 @@ const blog = defineCollection({
     summary: z.string(),
     number: z.number().int().positive().optional(),
     videoUrl: z.url().optional(),
-    series: z.string().optional(),
     draft: z.boolean().default(false),
   }),
 });

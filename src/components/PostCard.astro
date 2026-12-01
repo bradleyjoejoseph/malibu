@@ -9,7 +9,7 @@ interface Props {
 
 const { entry } = Astro.props;
 const { post, formattedNumber } = entry;
-const { title, date, tags, summary, videoUrl, series } = post.data;
+const { title, date, tags, summary, videoUrl } = post.data;
 const readingMinutes = getReadingTimeMinutes(post.body);
 const postUrl = withBase(`/blog/${post.id}/`);
 ---
@@ -33,13 +33,6 @@ const postUrl = withBase(`/blog/${post.id}/`);
     <span aria-hidden="true">·</span>
     <span>{readingMinutes} min read</span>
     {videoUrl && <span class="badge-video">Video</span>}
-    {
-      series && (
-        <a href={withBase(`/series/${series}/`)} class="badge-video" style="text-decoration: none;">
-          Series: {series}
-        </a>
-      )
-    }
   </div>
   <p class="post-summary">{summary}</p>
   {

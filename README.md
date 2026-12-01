@@ -4,8 +4,6 @@ A fast, static personal website and learning-log blog by **Bradley Joe (Joseph)*
 
 Built with **Astro** so every post is just a plain Markdown or MDX file with frontmatter, automatic syntax highlighting, dark mode, RSS, and sitemap generation. Posts can optionally embed a YouTube video to double as a vlog without hosting video files.
 
-> The original **Malibu: transformer from scratch** goals and 6-phase PyTorch roadmap are preserved inside the site on the `/series/malibu/` page (`src/pages/series/malibu.astro`).
-
 ---
 
 ## Running Locally
@@ -32,16 +30,16 @@ Then open `http://localhost:4321/` in your browser.
 
 ## How to Add a Post
 
-Create a new `.md` (or `.mdx`) file inside `src/content/blog/`, for example `src/content/blog/attention-notes.md`:
+Create a new `.md` (or `.mdx`) file inside `src/content/blog/`, for example `src/content/blog/0002-new-note.md`:
 
 ```markdown
 ---
-title: "Scaled dot-product attention notes"
+title: "My next learning note"
 date: 2026-12-05
-tags: ["malibu", "transformers", "pytorch"]
-summary: "Walking through Q, K, V shapes and causal masking."
+number: 2
+tags: ["ai", "notes"]
+summary: "Short summary shown in post cards, RSS, and meta tags."
 videoUrl: "https://www.youtube.com/watch?v=dQw4w9WgXcQ"
-series: "malibu"
 ---
 
 Write your post in standard Markdown here.
@@ -59,11 +57,10 @@ Posts are automatically numbered in chronological order (`0001`, `0002`, ... fro
 | `summary` | Yes | Short description shown in post cards, RSS, and meta tags |
 | `number` | No | Optional positive integer to override the auto-assigned `0001`, `0002` post number |
 | `videoUrl` | No | Optional YouTube URL (`watch?v=`, `youtu.be/`, `shorts/`, or `embed/`) |
-| `series` | No | Optional series identifier (e.g. `"malibu"`) |
 | `draft` | No | Set `true` to exclude from builds and feeds (defaults to `false`) |
 
 ---
 
 ## Deployment
 
-A GitHub Actions workflow is included at `.github/workflows/deploy.yml` for GitHub Pages (`https://bradleyjoejoseph.github.io/malibu/`). In GitHub Actions, `astro.config.mjs` automatically sets `base: '/malibu'`; locally it serves from `/`.
+A GitHub Actions workflow is included at `.github/workflows/deploy.yml` for GitHub Pages (`https://bradleyjoejoseph.github.io/malibu/`), and `vercel.json` configures Vercel (`https://malibu-web.vercel.app/`).
