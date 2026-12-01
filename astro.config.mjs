@@ -2,10 +2,14 @@ import { defineConfig } from 'astro/config';
 import mdx from '@astrojs/mdx';
 import sitemap from '@astrojs/sitemap';
 
-const base = process.env.GITHUB_ACTIONS ? '/malibu' : '/';
+const isGitHubActions = process.env.GITHUB_ACTIONS === 'true';
+const site = isGitHubActions
+  ? 'https://bradleyjoejoseph.github.io'
+  : 'https://malibu-web.vercel.app';
+const base = isGitHubActions ? '/malibu' : '/';
 
 export default defineConfig({
-  site: 'https://bradleyjoejoseph.github.io',
+  site,
   base,
   integrations: [mdx(), sitemap()],
   markdown: {
