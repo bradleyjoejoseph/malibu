@@ -9,10 +9,10 @@ export interface NumberedPost {
 }
 
 /**
- * Format a sequential post number as `#01`, `#02`, etc.
+ * Format a sequential post number as `0001`, `0002`, etc.
  */
 export function formatPostNumber(num: number): string {
-  return `#${String(num).padStart(2, '0')}`;
+  return String(num).padStart(4, '0');
 }
 
 /**

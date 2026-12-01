@@ -49,7 +49,7 @@ Write your post in standard Markdown here.
 
 ### Frontmatter Fields
 
-Posts are automatically numbered in chronological order (`#01`, `#02`, ... from oldest to newest), or you can set an explicit `number` in frontmatter.
+Posts are automatically numbered in chronological order (`0001`, `0002`, ... from oldest to newest), or you can set an explicit `number` in frontmatter.
 
 | Field | Required | Description |
 | :--- | :--- | :--- |
@@ -57,7 +57,7 @@ Posts are automatically numbered in chronological order (`#01`, `#02`, ... from 
 | `date` | Yes | Publication date (`YYYY-MM-DD`) |
 | `tags` | No | Array of tag strings (defaults to `[]`) |
 | `summary` | Yes | Short description shown in post cards, RSS, and meta tags |
-| `number` | No | Optional positive integer to override the auto-assigned `#01`, `#02` post number |
+| `number` | No | Optional positive integer to override the auto-assigned `0001`, `0002` post number |
 | `videoUrl` | No | Optional YouTube URL (`watch?v=`, `youtu.be/`, `shorts/`, or `embed/`) |
 | `series` | No | Optional series identifier (e.g. `"malibu"`) |
 | `draft` | No | Set `true` to exclude from builds and feeds (defaults to `false`) |
