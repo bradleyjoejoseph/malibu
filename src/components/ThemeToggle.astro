@@ -1,0 +1,131 @@
+---
+---
+
+<button type="button" class="theme-toggle" id="theme-toggle">
+  <span class="theme-option theme-option--to-light">
+    <svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+      <circle cx="12" cy="12" r="4"></circle>
+      <path d="M12 2v2"></path>
+      <path d="M12 20v2"></path>
+      <path d="m4.93 4.93 1.41 1.41"></path>
+      <path d="m17.66 17.66 1.41 1.41"></path>
+      <path d="M2 12h2"></path>
+      <path d="M20 12h2"></path>
+      <path d="m6.34 17.66-1.41 1.41"></path>
+      <path d="m19.07 4.93-1.41 1.41"></path>
+    </svg>
+    <span class="visually-hidden">Switch to light theme</span>
+  </span>
+  <span class="theme-option theme-option--to-dark">
+    <svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"></path>
+    </svg>
+    <span class="visually-hidden">Switch to dark theme</span>
+  </span>
+</button>
+
+<style>
+  .theme-toggle {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-block-size: 2.25rem;
+    min-inline-size: 2.25rem;
+    padding: 0.35rem;
+    border-radius: var(--radius);
+    border: 1px solid var(--border);
+    background-color: var(--surface);
+    color: var(--text);
+    cursor: pointer;
+  }
+
+  .theme-toggle:hover {
+    border-color: var(--accent);
+    color: var(--accent);
+  }
+
+  .theme-option {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  /* Default (light rendered): show moon ("Switch to dark theme"), hide sun */
+  .theme-option--to-light {
+    display: none;
+  }
+
+  :root:has(> head > meta[name='color-scheme'][content='dark']) .theme-option--to-light {
+    display: inline-flex;
+  }
+  :root:has(> head > meta[name='color-scheme'][content='dark']) .theme-option--to-dark {
+    display: none;
+  }
+
+  @media (prefers-color-scheme: dark) {
+    :root:not(:has(> head > meta[name='color-scheme'][content='light'])) .theme-option--to-light {
+      display: inline-flex;
+    }
+    :root:not(:has(> head > meta[name='color-scheme'][content='light'])) .theme-option--to-dark {
+      display: none;
+    }
+  }
+
+  @media (pointer: coarse) {
+    .theme-toggle {
+      min-block-size: 2.75rem;
+      min-inline-size: 2.75rem;
+    }
+  }
+</style>
+
+<script>
+  const toggleBtn = document.getElementById('theme-toggle');
+  const meta = document.querySelector('meta[name="color-scheme"]');
+
+  function getSystemScheme(): 'light' | 'dark' {
+    return window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+  }
+
+  function applyStoredScheme() {
+    if (!meta) return;
+    let stored: string | null = null;
+    try {
+      stored = localStorage.getItem('color-scheme');
+    } catch {
+      stored = null;
+    }
+    meta.setAttribute('content', stored === 'light' || stored === 'dark' ? stored : 'light dark');
+  }
+
+  toggleBtn?.addEventListener('click', () => {
+    if (!meta) return;
+    const systemScheme = getSystemScheme();
+    const currentMeta = meta.getAttribute('content');
+    const rendered =
+      currentMeta === 'light' || currentMeta === 'dark' ? currentMeta : systemScheme;
+    const target = rendered === 'dark' ? 'light' : 'dark';
+
+    if (target !== systemScheme) {
+      try {
+        localStorage.setItem('color-scheme', target);
+      } catch {
+        // Ignore storage errors; still apply for the current session
+      }
+      meta.setAttribute('content', target);
+    } else {
+      try {
+        localStorage.removeItem('color-scheme');
+      } catch {
+        // Ignore storage errors
+      }
+      meta.setAttribute('content', 'light dark');
+    }
+  });
+
+  window.addEventListener('storage', (event) => {
+    if (event.key === 'color-scheme') {
+      applyStoredScheme();
+    }
+  });
+</script>

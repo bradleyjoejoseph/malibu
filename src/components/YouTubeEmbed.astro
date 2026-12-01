@@ -1,0 +1,37 @@
+---
+import { getYouTubeEmbedUrl } from '../lib/youtube';
+
+interface Props {
+  url: string;
+  title: string;
+}
+
+const { url, title } = Astro.props;
+const embedUrl = getYouTubeEmbedUrl(url);
+---
+
+<aside class="video-block" aria-label="Post video">
+  {
+    embedUrl ? (
+      <>
+        <div class="video-frame">
+          <iframe
+            src={embedUrl}
+            title={`Video for ${title}`}
+            loading="lazy"
+            allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
+            referrerpolicy="strict-origin-when-cross-origin"
+            allowfullscreen
+          />
+        </div>
+        <p class="video-caption">
+          Watch on <a href={url} target="_blank" rel="noopener noreferrer">YouTube</a>
+        </p>
+      </>
+    ) : (
+      <p class="video-caption">
+        Video link: <a href={url} target="_blank" rel="noopener noreferrer">{url}</a>
+      </p>
+    )
+  }
+</aside>

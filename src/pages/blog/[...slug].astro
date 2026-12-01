@@ -1,0 +1,135 @@
+---
+import { render } from 'astro:content';
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import YouTubeEmbed from '../../components/YouTubeEmbed.astro';
+import { formatDate, getPublishedPosts, getReadingTimeMinutes, slugifyTag } from '../../lib/posts';
+import { withBase } from '../../lib/urls';
+
+export async function getStaticPaths() {
+  const posts = await getPublishedPosts();
+  return posts.map((post, index) => ({
+    params: { slug: post.id },
+    props: {
+      post,
+      prevPost: index < posts.length - 1 ? posts[index + 1] : null,
+      nextPost: index > 0 ? posts[index - 1] : null,
+    },
+  }));
+}
+
+const { post, prevPost, nextPost } = Astro.props;
+const { Content } = await render(post);
+const { title, date, tags, summary, videoUrl, series } = post.data;
+const readingMinutes = getReadingTimeMinutes(post.body);
+---
+
+<BaseLayout title={title} description={summary} type="article" publishedTime={date}>
+  <article>
+    <header class="post-header">
+      <p class="back-link">
+        <a href={withBase('/blog/')}>&larr; Back to all posts</a>
+      </p>
+      <h1>{title}</h1>
+      <div class="post-meta">
+        <time datetime={date.toISOString()}>{formatDate(date)}</time>
+        <span aria-hidden="true">·</span>
+        <span>{readingMinutes} min read</span>
+        {
+          series && (
+            <>
+              <span aria-hidden="true">·</span>
+              <a href={withBase(`/series/${series}/`)}>Series: {series}</a>
+            </>
+          )
+        }
+      </div>
+      {
+        tags.length > 0 && (
+          <ul class="tag-list" aria-label="Post tags">
+            {tags.map((tag) => (
+              <li>
+                <a class="tag-pill" href={withBase(`/tags/${slugifyTag(tag)}/`)}>
+                  #{tag}
+                </a>
+              </li>
+            ))}
+          </ul>
+        )
+      }
+    </header>
+
+    {videoUrl && <YouTubeEmbed url={videoUrl} title={title} />}
+
+    <div class="prose">
+      <Content />
+    </div>
+
+    {
+      (prevPost || nextPost) && (
+        <nav class="post-pagination" aria-label="Post navigation">
+          <div>
+            {prevPost && (
+              <a href={withBase(`/blog/${prevPost.id}/`)}>
+                <span class="pagination-label">&larr; Older</span>
+                <span>{prevPost.data.title}</span>
+              </a>
+            )}
+          </div>
+          <div class="pagination-next">
+            {nextPost && (
+              <a href={withBase(`/blog/${nextPost.id}/`)}>
+                <span class="pagination-label">Newer &rarr;</span>
+                <span>{nextPost.data.title}</span>
+              </a>
+            )}
+          </div>
+        </nav>
+      )
+    }
+  </article>
+</BaseLayout>
+
+<style>
+  .post-header {
+    padding-bottom: 1.5rem;
+    margin-bottom: 1.75rem;
+    border-bottom: 1px solid var(--border);
+  }
+
+  .back-link {
+    margin: 0 0 0.75rem;
+    font-size: 0.9rem;
+  }
+
+  .post-pagination {
+    margin-top: 3rem;
+    padding-top: 1.5rem;
+    border-top: 1px solid var(--border);
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(12rem, 1fr));
+    gap: 1rem;
+  }
+
+  .post-pagination a {
+    display: grid;
+    gap: 0.2rem;
+    text-decoration: none;
+    padding: 0.75rem;
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    color: var(--text);
+  }
+
+  .post-pagination a:hover {
+    border-color: var(--accent);
+  }
+
+  .pagination-label {
+    font-size: 0.8rem;
+    color: var(--muted);
+  }
+
+  .pagination-next {
+    text-align: end;
+  }
+</style>

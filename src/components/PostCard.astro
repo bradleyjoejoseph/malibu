@@ -1,0 +1,53 @@
+---
+import type { BlogPost } from '../lib/posts';
+import { formatDate, getReadingTimeMinutes, slugifyTag } from '../lib/posts';
+import { withBase } from '../lib/urls';
+
+interface Props {
+  post: BlogPost;
+}
+
+const { post } = Astro.props;
+const { title, date, tags, summary, videoUrl, series } = post.data;
+const readingMinutes = getReadingTimeMinutes(post.body);
+const postUrl = withBase(`/blog/${post.id}/`);
+---
+
+<li
+  class="post-card"
+  data-post-card
+  data-title={title.toLowerCase()}
+  data-summary={summary.toLowerCase()}
+  data-tags={tags.map((t) => slugifyTag(t)).join(',')}
+>
+  <h2 class="post-card-title">
+    <a href={postUrl}>{title}</a>
+  </h2>
+  <div class="post-meta">
+    <time datetime={date.toISOString()}>{formatDate(date)}</time>
+    <span aria-hidden="true">·</span>
+    <span>{readingMinutes} min read</span>
+    {videoUrl && <span class="badge-video">Video</span>}
+    {
+      series && (
+        <a href={withBase(`/series/${series}/`)} class="badge-video" style="text-decoration: none;">
+          Series: {series}
+        </a>
+      )
+    }
+  </div>
+  <p class="post-summary">{summary}</p>
+  {
+    tags.length > 0 && (
+      <ul class="tag-list" aria-label="Post tags">
+        {tags.map((tag) => (
+          <li>
+            <a class="tag-pill" href={withBase(`/tags/${slugifyTag(tag)}/`)}>
+              #{tag}
+            </a>
+          </li>
+        ))}
+      </ul>
+    )
+  }
+</li>

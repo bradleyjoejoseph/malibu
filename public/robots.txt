@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://bradleyjoejoseph.github.io/malibu/sitemap-index.xml

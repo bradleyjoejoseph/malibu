@@ -1,56 +1,66 @@
-# Malibu — Building an Autoregressive Transformer from Scratch
+# Malibu — Personal Learning Log & Blog
 
-[![Python](https://img.shields.io/badge/Python-3.12-3776AB.svg?style=flat-square&logo=python&logoColor=white)](https://www.python.org/)
-[![PyTorch](https://img.shields.io/badge/PyTorch-2.x-EE4C2C.svg?style=flat-square&logo=pytorch&logoColor=white)](https://pytorch.org/)
-[![Research Platform](https://img.shields.io/badge/Research_Site-malibu--web.vercel.app-0ea5e9.svg?style=flat-square)](https://malibu-web.vercel.app)
-[![Status](https://img.shields.io/badge/Status-In%20Development-blue.svg?style=flat-square)](#)
+A fast, static personal website and learning-log blog by **Bradley Joe (Joseph)** (second-year MEng Computer Science with AI student at the University of York).
 
-**Malibu** is an open-source study project building a causal autoregressive Transformer language model from first principles in raw PyTorch—no high-level wrapper libraries (no Hugging Face `Trainer`, no LangChain), just raw tensor operations, attention math, and model architecture.
+Built with **Astro** so every post is just a plain Markdown or MDX file with frontmatter, automatic syntax highlighting, dark mode, RSS, and sitemap generation. Posts can optionally embed a YouTube video to double as a vlog without hosting video files.
 
-Created by **Bradley Joe (Joseph)** (Second-Year MEng Computer Science with AI @ University of York).
+> The original **Malibu: transformer from scratch** goals and 6-phase PyTorch roadmap are preserved inside the site on the `/series/malibu/` page (`src/pages/series/malibu.astro`).
 
 ---
 
-## 🎯 Project Goals
+## Running Locally
 
-- Understand and implement the core mathematical components of modern Large Language Models (LLMs).
-- Write custom tokenization, multi-head self-attention, and training loops from scratch.
-- Train locally on Apple Silicon (MPS GPU) with zero API costs.
-- Deploy the resulting model with a production REST API and integrate cloud artifact management via AWS (S3 & App Runner).
+Requires **Node.js 20+** and **npm**.
 
----
+```bash
+npm install
+npm run dev
+```
 
-## 🗺️ Construction Roadmap
+Then open `http://localhost:4321/` in your browser.
 
-- [ ] **Phase 1: Tokenizer from Scratch**
-  - Text-to-integer mappings (`stoi` & `itos`).
-  - Vocabulary serialization and round-trip verification.
-- [ ] **Phase 2: Embeddings & Coordinates**
-  - Token embedding layers (`nn.Embedding`).
-  - Positional embeddings (giving sequences order).
-- [ ] **Phase 3: Multi-Head Causal Self-Attention**
-  - Query, Key, and Value linear projections.
-  - Scaled dot-product attention calculation.
-  - Causal masking to prevent future token leakage.
-  - Multi-head splitting and recombination.
-- [ ] **Phase 4: Transformer Blocks & Training Engine**
-  - RMSNorm / Pre-LayerNorm stabilization.
-  - Position-wise Feed-Forward Networks (GELU activation).
-  - Cross-entropy loss and AdamW optimization with cosine learning rate decay.
-- [ ] **Phase 5: Inference & Text Generation**
-  - Autoregressive generation loop.
-  - Temperature, Top-K, and Top-P (Nucleus) sampling.
-- [ ] **Phase 6: Cloud Serving & AWS MLOps**
-  - FastAPI inference server with Swagger documentation.
-  - Model checkpoint registry in Amazon S3.
-  - Containerization and deployment to AWS.
+### Useful Commands
+
+| Command | Purpose |
+| :--- | :--- |
+| `npm run dev` | Start local dev server with hot reload |
+| `npm run check` | Run Astro and TypeScript type checks |
+| `npm run build` | Build the static site into `dist/` |
+| `npm run preview` | Preview the production `dist/` build locally |
 
 ---
 
-## 🛠️ Stack & Prerequisites
+## How to Add a Post
 
-- **Language**: Python 3.12
-- **Deep Learning Framework**: PyTorch (raw tensors & `nn.Module`)
-- **Hardware Acceleration**: Apple Silicon MPS (Metal Performance Shaders) / CUDA / CPU
-- **Testing**: `pytest`
- 
+Create a new `.md` (or `.mdx`) file inside `src/content/blog/`, for example `src/content/blog/attention-notes.md`:
+
+```markdown
+---
+title: "Scaled dot-product attention notes"
+date: 2026-12-05
+tags: ["malibu", "transformers", "pytorch"]
+summary: "Walking through Q, K, V shapes and causal masking."
+videoUrl: "https://www.youtube.com/watch?v=dQw4w9WgXcQ"
+series: "malibu"
+---
+
+Write your post in standard Markdown here.
+```
+
+### Frontmatter Fields
+
+| Field | Required | Description |
+| :--- | :--- | :--- |
+| `title` | Yes | Post title |
+| `date` | Yes | Publication date (`YYYY-MM-DD`) |
+| `tags` | No | Array of tag strings (defaults to `[]`) |
+| `summary` | Yes | Short description shown in post cards, RSS, and meta tags |
+| `videoUrl` | No | Optional YouTube URL (`watch?v=`, `youtu.be/`, `shorts/`, or `embed/`) |
+| `series` | No | Optional series identifier (e.g. `"malibu"`) |
+| `draft` | No | Set `true` to exclude from builds and feeds (defaults to `false`) |
+
+---
+
+## Deployment
+
+A GitHub Actions workflow is included at `.github/workflows/deploy.yml` for GitHub Pages (`https://bradleyjoejoseph.github.io/malibu/`). In GitHub Actions, `astro.config.mjs` automatically sets `base: '/malibu'`; locally it serves from `/`.

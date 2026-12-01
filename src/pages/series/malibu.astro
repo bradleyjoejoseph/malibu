@@ -1,0 +1,118 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import PostCard from '../../components/PostCard.astro';
+import { getPublishedPosts, slugifyTag } from '../../lib/posts';
+
+const allPosts = await getPublishedPosts();
+const seriesPosts = allPosts.filter(
+  (post) =>
+    post.data.series === 'malibu' ||
+    post.data.tags.some((tag) => slugifyTag(tag) === 'malibu'),
+);
+---
+
+<BaseLayout
+  title="Malibu: transformer from scratch"
+  description="Original Malibu study project goals, construction roadmap, and series posts."
+>
+  <article class="prose">
+    <h1>Malibu: transformer from scratch</h1>
+    <p>
+      <strong>Malibu</strong> is an open-source study project building a causal autoregressive
+      Transformer language model from first principles in raw PyTorch—no high-level wrapper
+      libraries (no Hugging Face <code>Trainer</code>, no LangChain), just raw tensor operations,
+      attention math, and model architecture.
+    </p>
+    <p>
+      Created by <strong>Bradley Joe (Joseph)</strong> (Second-Year MEng Computer Science with AI @
+      University of York). Related research site:{' '}
+      <a href="https://malibu-web.vercel.app" target="_blank" rel="noopener noreferrer">
+        malibu-web.vercel.app
+      </a>.
+    </p>
+
+    <h2>Project Goals</h2>
+    <ul>
+      <li>Understand and implement the core mathematical components of modern Large Language Models (LLMs).</li>
+      <li>Write custom tokenization, multi-head self-attention, and training loops from scratch.</li>
+      <li>Train locally on Apple Silicon (MPS GPU) with zero API costs.</li>
+      <li>
+        Deploy the resulting model with a production REST API and integrate cloud artifact
+        management via AWS (S3 &amp; App Runner).
+      </li>
+    </ul>
+
+    <h2>Construction Roadmap</h2>
+    <ul class="roadmap-list">
+      <li>
+        <strong>Phase 1: Tokenizer from Scratch</strong>
+        <ul>
+          <li>Text-to-integer mappings (<code>stoi</code> &amp; <code>itos</code>).</li>
+          <li>Vocabulary serialization and round-trip verification.</li>
+        </ul>
+      </li>
+      <li>
+        <strong>Phase 2: Embeddings &amp; Coordinates</strong>
+        <ul>
+          <li>Token embedding layers (<code>nn.Embedding</code>).</li>
+          <li>Positional embeddings (giving sequences order).</li>
+        </ul>
+      </li>
+      <li>
+        <strong>Phase 3: Multi-Head Causal Self-Attention</strong>
+        <ul>
+          <li>Query, Key, and Value linear projections.</li>
+          <li>Scaled dot-product attention calculation.</li>
+          <li>Causal masking to prevent future token leakage.</li>
+          <li>Multi-head splitting and recombination.</li>
+        </ul>
+      </li>
+      <li>
+        <strong>Phase 4: Transformer Blocks &amp; Training Engine</strong>
+        <ul>
+          <li>RMSNorm / Pre-LayerNorm stabilization.</li>
+          <li>Position-wise Feed-Forward Networks (GELU activation).</li>
+          <li>Cross-entropy loss and AdamW optimization with cosine learning rate decay.</li>
+        </ul>
+      </li>
+      <li>
+        <strong>Phase 5: Inference &amp; Text Generation</strong>
+        <ul>
+          <li>Autoregressive generation loop.</li>
+          <li>Temperature, Top-K, and Top-P (Nucleus) sampling.</li>
+        </ul>
+      </li>
+      <li>
+        <strong>Phase 6: Cloud Serving &amp; AWS MLOps</strong>
+        <ul>
+          <li>FastAPI inference server with Swagger documentation.</li>
+          <li>Model checkpoint registry in Amazon S3.</li>
+          <li>Containerization and deployment to AWS.</li>
+        </ul>
+      </li>
+    </ul>
+
+    <h2>Stack &amp; Prerequisites</h2>
+    <ul>
+      <li><strong>Language</strong>: Python 3.12</li>
+      <li><strong>Deep Learning Framework</strong>: PyTorch (raw tensors &amp; <code>nn.Module</code>)</li>
+      <li><strong>Hardware Acceleration</strong>: Apple Silicon MPS (Metal Performance Shaders) / CUDA / CPU</li>
+      <li><strong>Testing</strong>: <code>pytest</code></li>
+    </ul>
+  </article>
+
+  <section aria-labelledby="series-posts-heading" class="series-posts">
+    <h2 id="series-posts-heading">Posts in this series</h2>
+    <ul class="post-list">
+      {seriesPosts.map((post) => <PostCard post={post} />)}
+    </ul>
+  </section>
+</BaseLayout>
+
+<style>
+  .series-posts {
+    margin-top: 2.5rem;
+    padding-top: 1.5rem;
+    border-top: 1px solid var(--border);
+  }
+</style>

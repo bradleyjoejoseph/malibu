@@ -1,11 +1,29 @@
+# Astro build & dependencies
+node_modules/
+dist/
+.astro/
+
+# Environment & logs
+.env
+.env.*
+!.env.example
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+pnpm-debug.log*
+
+# OS / Editor / AppleDouble files
+.DS_Store
+._*
+*.swp
+
+# Legacy Python / PyTorch scratch ignores
 venv/
 __pycache__/
 *.pyc
 *.pt
 *.pth
-.DS_Store
 data/
 *.egg-info/
-dist/
 build/
 .pytest_cache/

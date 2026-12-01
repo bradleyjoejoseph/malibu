@@ -1,0 +1,26 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import { withBase } from '../lib/urls';
+---
+
+<BaseLayout title="About" description="About Bradley Joe (Joseph) and the Malibu learning log.">
+  <article class="prose">
+    <h1>About</h1>
+    <p>
+      I am <strong>Bradley Joe (Joseph)</strong>, a second-year MEng Computer Science with AI
+      student at the University of York.
+    </p>
+    <p>
+      This site is my casual learning log—a place to write down notes, code snippets, and
+      short video-backed walkthroughs on whatever I am studying or building.
+    </p>
+    <h2>Why "Malibu"?</h2>
+    <p>
+      This repository originally started as an empty study project for building an autoregressive
+      Transformer from scratch in raw PyTorch. Rather than deleting that idea, I kept the original
+      goals and construction roadmap on the{' '}
+      <a href={withBase('/series/malibu/')}>Malibu: transformer from scratch</a> series page so
+      it continues alongside everything else I write about.
+    </p>
+  </article>
+</BaseLayout>

@@ -1,0 +1,70 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import { collectTags, getPublishedPosts } from '../../lib/posts';
+import { withBase } from '../../lib/urls';
+
+const posts = await getPublishedPosts();
+const tags = collectTags(posts);
+---
+
+<BaseLayout title="Tags" description="Browse all blog post tags.">
+  <h1>Tags</h1>
+  <p class="page-subtitle">Browse posts by topic.</p>
+
+  <ul class="tags-grid">
+    {
+      tags.map((tag) => (
+        <li>
+          <a class="tag-card" href={withBase(`/tags/${tag.slug}/`)}>
+            <span class="tag-name">#{tag.name}</span>
+            <span class="tag-count">
+              {tag.count} {tag.count === 1 ? 'post' : 'posts'}
+            </span>
+          </a>
+        </li>
+      ))
+    }
+  </ul>
+</BaseLayout>
+
+<style>
+  .page-subtitle {
+    color: var(--muted);
+    margin-top: 0;
+  }
+
+  .tags-grid {
+    list-style: none;
+    padding: 0;
+    margin: 1.5rem 0 0;
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(11rem, 1fr));
+    gap: 0.75rem;
+  }
+
+  .tag-card {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 0.85rem 1rem;
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    background-color: var(--surface);
+    color: var(--text);
+    text-decoration: none;
+  }
+
+  .tag-card:hover {
+    border-color: var(--accent);
+    color: var(--accent);
+  }
+
+  .tag-name {
+    font-weight: 600;
+  }
+
+  .tag-count {
+    font-size: 0.85rem;
+    color: var(--muted);
+  }
+</style>

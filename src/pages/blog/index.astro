@@ -1,0 +1,140 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import PostCard from '../../components/PostCard.astro';
+import { collectTags, getPublishedPosts } from '../../lib/posts';
+import { withBase } from '../../lib/urls';
+
+const posts = await getPublishedPosts();
+const tags = collectTags(posts);
+---
+
+<BaseLayout title="Blog" description="All learning-log posts, newest first, searchable by text or tag.">
+  <h1>Blog</h1>
+  <p class="page-subtitle">
+    {posts.length} {posts.length === 1 ? 'post' : 'posts'}, newest first. Browse by tag or search
+    below, or view the <a href={withBase('/tags/')}>tags directory</a>.
+  </p>
+
+  <div class="filter-controls">
+    <div class="search-field">
+      <label for="post-search">Search posts</label>
+      <input
+        id="post-search"
+        type="search"
+        placeholder="Filter by title, summary, or tag..."
+        autocomplete="off"
+      />
+    </div>
+
+    {
+      tags.length > 0 && (
+        <div class="filter-chips" role="group" aria-label="Filter posts by tag">
+          <button type="button" class="filter-chip" data-tag-filter="all" aria-pressed="true">
+            All ({posts.length})
+          </button>
+          {tags.map((tag) => (
+            <button
+              type="button"
+              class="filter-chip"
+              data-tag-filter={tag.slug}
+              aria-pressed="false"
+            >
+              #{tag.name} ({tag.count})
+            </button>
+          ))}
+        </div>
+      )
+    }
+  </div>
+
+  <p id="filter-status" class="visually-hidden" aria-live="polite"></p>
+
+  <ul class="post-list" id="post-list">
+    {posts.map((post) => <PostCard post={post} />)}
+  </ul>
+
+  <p id="empty-state" class="empty-state" hidden>
+    No posts match that filter.
+  </p>
+</BaseLayout>
+
+<style>
+  .page-subtitle {
+    color: var(--muted);
+    margin-top: 0;
+  }
+
+  .empty-state {
+    margin-top: 1.5rem;
+    padding: 1.25rem;
+    border: 1px dashed var(--border);
+    border-radius: var(--radius);
+    color: var(--muted);
+  }
+</style>
+
+<script>
+  const searchInput = document.getElementById('post-search') as HTMLInputElement | null;
+  const filterButtons = Array.from(
+    document.querySelectorAll<HTMLButtonElement>('[data-tag-filter]'),
+  );
+  const cards = Array.from(document.querySelectorAll<HTMLElement>('[data-post-card]'));
+  const emptyState = document.getElementById('empty-state');
+  const statusRegion = document.getElementById('filter-status');
+
+  const params = new URLSearchParams(window.location.search);
+  let activeTag = params.get('tag') || 'all';
+  let query = params.get('q') || '';
+
+  if (searchInput && query) {
+    searchInput.value = query;
+  }
+
+  function applyFilters() {
+    const normalizedQuery = query.trim().toLowerCase();
+    let visibleCount = 0;
+
+    for (const card of cards) {
+      const title = card.dataset.title || '';
+      const summary = card.dataset.summary || '';
+      const rawTags = card.dataset.tags || '';
+      const cardTags = rawTags ? rawTags.split(',') : [];
+
+      const matchesTag = activeTag === 'all' || cardTags.includes(activeTag);
+      const matchesQuery =
+        !normalizedQuery ||
+        title.includes(normalizedQuery) ||
+        summary.includes(normalizedQuery) ||
+        rawTags.includes(normalizedQuery);
+
+      const show = matchesTag && matchesQuery;
+      card.hidden = !show;
+      if (show) visibleCount += 1;
+    }
+
+    for (const btn of filterButtons) {
+      btn.setAttribute('aria-pressed', String(btn.dataset.tagFilter === activeTag));
+    }
+
+    if (emptyState) {
+      emptyState.hidden = visibleCount > 0;
+    }
+    if (statusRegion) {
+      statusRegion.textContent = `Showing ${visibleCount} ${visibleCount === 1 ? 'post' : 'posts'}.`;
+    }
+  }
+
+  filterButtons.forEach((btn) => {
+    btn.addEventListener('click', () => {
+      activeTag = btn.dataset.tagFilter || 'all';
+      applyFilters();
+    });
+  });
+
+  searchInput?.addEventListener('input', () => {
+    query = searchInput.value;
+    applyFilters();
+  });
+
+  applyFilters();
+</script>
