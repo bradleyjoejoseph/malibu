@@ -292,11 +292,22 @@ main:focus {
 .post-card-title a {
   color: var(--text);
   text-decoration: none;
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0.45rem;
 }
 
 .post-card-title a:hover {
   color: var(--accent);
   text-decoration: underline;
+}
+
+.post-number {
+  font-family: var(--font-mono);
+  font-size: 0.85em;
+  font-weight: 600;
+  color: var(--accent);
 }
 
 .post-meta {

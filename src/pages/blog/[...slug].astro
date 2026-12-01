@@ -6,28 +6,37 @@ import { formatDate, getPublishedPosts, getReadingTimeMinutes, slugifyTag } from
 import { withBase } from '../../lib/urls';
 
 export async function getStaticPaths() {
-  const posts = await getPublishedPosts();
-  return posts.map((post, index) => ({
-    params: { slug: post.id },
+  const entries = await getPublishedPosts();
+  return entries.map((entry, index) => ({
+    params: { slug: entry.post.id },
     props: {
-      post,
-      prevPost: index < posts.length - 1 ? posts[index + 1] : null,
-      nextPost: index > 0 ? posts[index - 1] : null,
+      entry,
+      prevEntry: index < entries.length - 1 ? entries[index + 1] : null,
+      nextEntry: index > 0 ? entries[index - 1] : null,
     },
   }));
 }
 
-const { post, prevPost, nextPost } = Astro.props;
+const { entry, prevEntry, nextEntry } = Astro.props;
+const { post, formattedNumber } = entry;
 const { Content } = await render(post);
 const { title, date, tags, summary, videoUrl, series } = post.data;
 const readingMinutes = getReadingTimeMinutes(post.body);
 ---
 
-<BaseLayout title={title} description={summary} type="article" publishedTime={date}>
+<BaseLayout
+  title={`${formattedNumber} · ${title}`}
+  description={summary}
+  type="article"
+  publishedTime={date}
+>
   <article>
     <header class="post-header">
       <p class="back-link">
         <a href={withBase('/blog/')}>&larr; Back to all posts</a>
+      </p>
+      <p class="post-eyebrow">
+        <span class="post-number">Post {formattedNumber}</span>
       </p>
       <h1>{title}</h1>
       <div class="post-meta">
@@ -65,21 +74,21 @@ const readingMinutes = getReadingTimeMinutes(post.body);
     </div>
 
     {
-      (prevPost || nextPost) && (
+      (prevEntry || nextEntry) && (
         <nav class="post-pagination" aria-label="Post navigation">
           <div>
-            {prevPost && (
-              <a href={withBase(`/blog/${prevPost.id}/`)}>
-                <span class="pagination-label">&larr; Older</span>
-                <span>{prevPost.data.title}</span>
+            {prevEntry && (
+              <a href={withBase(`/blog/${prevEntry.post.id}/`)}>
+                <span class="pagination-label">&larr; Older · {prevEntry.formattedNumber}</span>
+                <span>{prevEntry.post.data.title}</span>
               </a>
             )}
           </div>
           <div class="pagination-next">
-            {nextPost && (
-              <a href={withBase(`/blog/${nextPost.id}/`)}>
-                <span class="pagination-label">Newer &rarr;</span>
-                <span>{nextPost.data.title}</span>
+            {nextEntry && (
+              <a href={withBase(`/blog/${nextEntry.post.id}/`)}>
+                <span class="pagination-label">{nextEntry.formattedNumber} · Newer &rarr;</span>
+                <span>{nextEntry.post.data.title}</span>
               </a>
             )}
           </div>
@@ -99,6 +108,11 @@ const readingMinutes = getReadingTimeMinutes(post.body);
   .back-link {
     margin: 0 0 0.75rem;
     font-size: 0.9rem;
+  }
+
+  .post-eyebrow {
+    margin: 0 0 0.35rem;
+    font-size: 0.95rem;
   }
 
   .post-pagination {

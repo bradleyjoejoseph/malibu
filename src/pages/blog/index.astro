@@ -50,7 +50,7 @@ const tags = collectTags(posts);
   <p id="filter-status" class="visually-hidden" aria-live="polite"></p>
 
   <ul class="post-list" id="post-list">
-    {posts.map((post) => <PostCard post={post} />)}
+    {posts.map((entry) => <PostCard entry={entry} />)}
   </ul>
 
   <p id="empty-state" class="empty-state" hidden>
@@ -95,6 +95,7 @@ const tags = collectTags(posts);
     let visibleCount = 0;
 
     for (const card of cards) {
+      const postNumber = card.dataset.number || '';
       const title = card.dataset.title || '';
       const summary = card.dataset.summary || '';
       const rawTags = card.dataset.tags || '';
@@ -103,6 +104,7 @@ const tags = collectTags(posts);
       const matchesTag = activeTag === 'all' || cardTags.includes(activeTag);
       const matchesQuery =
         !normalizedQuery ||
+        postNumber.includes(normalizedQuery) ||
         title.includes(normalizedQuery) ||
         summary.includes(normalizedQuery) ||
         rawTags.includes(normalizedQuery);

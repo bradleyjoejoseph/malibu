@@ -3,9 +3,9 @@ import BaseLayout from '../../layouts/BaseLayout.astro';
 import PostCard from '../../components/PostCard.astro';
 import { getPublishedPosts, slugifyTag } from '../../lib/posts';
 
-const allPosts = await getPublishedPosts();
-const seriesPosts = allPosts.filter(
-  (post) =>
+const allEntries = await getPublishedPosts();
+const seriesEntries = allEntries.filter(
+  ({ post }) =>
     post.data.series === 'malibu' ||
     post.data.tags.some((tag) => slugifyTag(tag) === 'malibu'),
 );
@@ -103,9 +103,18 @@ const seriesPosts = allPosts.filter(
 
   <section aria-labelledby="series-posts-heading" class="series-posts">
     <h2 id="series-posts-heading">Posts in this series</h2>
-    <ul class="post-list">
-      {seriesPosts.map((post) => <PostCard post={post} />)}
-    </ul>
+    {
+      seriesEntries.length > 0 ? (
+        <ul class="post-list">
+          {seriesEntries.map((entry) => <PostCard entry={entry} />)}
+        </ul>
+      ) : (
+        <p class="series-empty">
+          No posts in this series yet. Add a Markdown post with <code>series: "malibu"</code> or
+          tag <code>malibu</code> in <code>src/content/blog/</code> to show it here.
+        </p>
+      )
+    }
   </section>
 </BaseLayout>
 
@@ -114,5 +123,9 @@ const seriesPosts = allPosts.filter(
     margin-top: 2.5rem;
     padding-top: 1.5rem;
     border-top: 1px solid var(--border);
+  }
+
+  .series-empty {
+    color: var(--muted);
   }
 </style>

@@ -5,21 +5,21 @@ import { collectTags, getPublishedPosts, slugifyTag } from '../../lib/posts';
 import { withBase } from '../../lib/urls';
 
 export async function getStaticPaths() {
-  const posts = await getPublishedPosts();
-  const tags = collectTags(posts);
+  const entries = await getPublishedPosts();
+  const tags = collectTags(entries);
 
   return tags.map((tag) => ({
     params: { tag: tag.slug },
     props: {
       tagName: tag.name,
-      posts: posts.filter((post) =>
+      entries: entries.filter(({ post }) =>
         post.data.tags.some((rawTag) => slugifyTag(rawTag) === tag.slug),
       ),
     },
   }));
 }
 
-const { tagName, posts } = Astro.props;
+const { tagName, entries } = Astro.props;
 ---
 
 <BaseLayout title={`Tag: #${tagName}`} description={`Posts tagged with #${tagName}.`}>
@@ -28,11 +28,11 @@ const { tagName, posts } = Astro.props;
   </p>
   <h1>#{tagName}</h1>
   <p class="page-subtitle">
-    {posts.length} {posts.length === 1 ? 'post' : 'posts'} tagged with <code>#{tagName}</code>.
+    {entries.length} {entries.length === 1 ? 'post' : 'posts'} tagged with <code>#{tagName}</code>.
   </p>
 
   <ul class="post-list">
-    {posts.map((post) => <PostCard post={post} />)}
+    {entries.map((entry) => <PostCard entry={entry} />)}
   </ul>
 </BaseLayout>
 

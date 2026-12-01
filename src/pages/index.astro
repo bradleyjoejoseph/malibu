@@ -28,7 +28,7 @@ const latestPosts = posts.slice(0, 5);
   <section aria-labelledby="latest-heading" class="latest-section">
     <h2 id="latest-heading">Latest posts</h2>
     <ul class="post-list">
-      {latestPosts.map((post) => <PostCard post={post} />)}
+      {latestPosts.map((entry) => <PostCard entry={entry} />)}
     </ul>
   </section>
 </BaseLayout>
